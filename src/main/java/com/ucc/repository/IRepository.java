@@ -1,11 +1,14 @@
 package com.ucc.repository;
 
+import com.ucc.model.Actor;
 import java.sql.SQLException;
 import java.util.List;
-import com.ucc.model.Actor;
 
 public interface IRepository {
-    
-    List<Actor> findAll() throws SQLException;
-    Actor save(Actor actor) throws SQLException;
+
+    // Recupera todos los actores registrados
+    List<Actor> obtenerTodos() throws SQLException;
+
+    // Guarda un nuevo actor en la base de datos
+    Actor guardar(Actor actor) throws SQLException;
 }

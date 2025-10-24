@@ -1,5 +1,8 @@
 package com.ucc.repository;
 
+import com.ucc.connection.DatabaseConnection;
+import com.ucc.model.Actor;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,47 +10,54 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import com.ucc.connection.DatabaseConnection;
-import com.ucc.model.Actor;
 
 public class ActorRepository implements IRepository {
-    
-    private Connection getConnection() throws SQLException { 
-        return DatabaseConnection.getInstanceConnection(); 
+
+    private Connection openConnection() throws SQLException {
+        return DatabaseConnection.getInstanceConnection();
     }
 
     @Override
-    public List<Actor> findAll() throws SQLException {
-        List<Actor> list = new ArrayList<>();
-        String query = "SELECT actor_id, first_name, last_name FROM sakila.actor";
-        try (Connection conn = getConnection();
-             Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery(query)) {
+    public List<Actor> obtenerTodos() throws SQLException {
+        List<Actor> actores = new ArrayList<>();
+        String sql = "SELECT actor_id, first_name, last_name FROM sakila.actor";
+
+        try (Connection connection = openConnection();
+             Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+
             while (rs.next()) {
-                Actor a = new Actor();
-                a.setActor_id(rs.getInt("actor_id"));
-                a.setFirst_name(rs.getString("first_name"));
-                a.setLast_name(rs.getString("last_name"));
-                list.add(a);
+                Actor actor = new Actor();
+                actor.setIdActor(rs.getInt("actor_id"));
+                actor.setNombre(rs.getString("first_name"));
+                actor.setApellido(rs.getString("last_name"));
+                actores.add(actor);
             }
         }
-        return list;
+
+        return actores;
     }
 
     @Override
-    public Actor save(Actor actor) throws SQLException {
-        String query = "INSERT INTO sakila.actor(first_name, last_name) VALUES (?, ?)";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, actor.getFirst_name());
-            ps.setString(2, actor.getLast_name());
-            int affected = ps.executeUpdate();
-            if (affected > 0) {
+    public Actor guardar(Actor actor) throws SQLException {
+        String sql = "INSERT INTO sakila.actor(first_name, last_name) VALUES (?, ?)";
+
+        try (Connection connection = openConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, actor.getNombre());
+            ps.setString(2, actor.getApellido());
+
+            int filas = ps.executeUpdate();
+            if (filas > 0) {
                 try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) actor.setActor_id(keys.getInt(1));
+                    if (keys.next()) {
+                        actor.setIdActor(keys.getInt(1));
+                    }
                 }
             }
         }
+
         return actor;
     }
 }

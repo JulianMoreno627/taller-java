@@ -5,16 +5,20 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DatabaseConnection {
-    
-    private static final String URL = "jdbc:mysql://localhost:3306/sakila?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-    private static final String USER = "root";
-    private static final String PASS = "1138524433Dr.mysql";
-    
-    private static Connection connection;
 
+    // Parámetros de conexión a la base de datos
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/sakila?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+    private static final String DB_USER = "root";
+    private static final String DB_PASSWORD = "1138524433Dr.mysql";
+
+    // Instancia de conexión única
+    private static Connection dbConnection;
+
+    // Método que retorna la conexión activa o crea una nueva si no existe
     public static Connection getInstanceConnection() throws SQLException {
-        if (connection == null || connection.isClosed())
-            connection = DriverManager.getConnection(URL, USER, PASS);
-        return connection;
+        if (dbConnection == null || dbConnection.isClosed()) {
+            dbConnection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        }
+        return dbConnection;
     }
 }
